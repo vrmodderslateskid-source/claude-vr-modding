@@ -3,290 +3,244 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071322">
-  <meta name="description" content="Claude VR Modding — a home for VR mods, projects, and guides.">
+  <meta name="theme-color" content="#06151d">
+  <meta name="description" content="Claude VR Modding — VR game mods and feature showcases.">
   <title>Claude VR Modding</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #071322;
-      --panel: rgba(15, 34, 54, .76);
-      --panel-strong: rgba(17, 42, 65, .92);
-      --line: rgba(155, 204, 230, .14);
-      --text: #edf8ff;
-      --muted: #9bb5c9;
-      --cyan: #79d8ee;
-      --blue: #79a9ff;
-      --mint: #91ead5;
+      --bg: #06151d;
+      --panel: rgba(9, 31, 41, .74);
+      --panel-strong: rgba(8, 27, 37, .93);
+      --line: rgba(148, 220, 225, .16);
+      --text: #effbfa;
+      --muted: #a0bdc3;
+      --teal: #76e0d2;
+      --cyan: #82d9ee;
+      --blue: #93b7ff;
       --radius: 22px;
-      --shadow: 0 24px 80px rgba(0, 0, 0, .28);
+      --shadow: 0 24px 70px rgba(0, 8, 15, .3);
     }
-
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
       min-width: 320px;
-      background:
-        radial-gradient(ellipse at 18% 0%, rgba(52, 126, 171, .18), transparent 38rem),
-        radial-gradient(ellipse at 88% 26%, rgba(88, 104, 190, .12), transparent 34rem),
-        var(--bg);
+      min-height: 100vh;
+      background: var(--bg);
       color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.6;
       overflow-x: hidden;
     }
-
-    a { color: inherit; text-decoration: none; }
+    body.water-fallback {
+      background:
+        radial-gradient(ellipse at 18% 20%, rgba(18, 112, 126, .28), transparent 42rem),
+        radial-gradient(ellipse at 82% 66%, rgba(36, 83, 126, .23), transparent 38rem),
+        linear-gradient(145deg, #06151d, #092631 54%, #071b2b);
+      background-attachment: fixed;
+    }
     button, input { font: inherit; }
-    .page-shell { position: relative; isolation: isolate; overflow: hidden; }
-    .ambient-glow {
-      position: absolute;
-      z-index: -2;
-      width: 34rem;
-      height: 34rem;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: .16;
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* The animated water stays behind the entire site, not just the hero. */
+    #waterCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
     }
-    .glow-one { top: 8rem; left: -18rem; background: #2aaac7; }
-    .glow-two { top: 36rem; right: -20rem; background: #687cff; }
-
+    .water-shade {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(3, 15, 22, .35), rgba(3, 18, 25, .12) 45%, rgba(3, 15, 22, .52)),
+        radial-gradient(ellipse at 50% 42%, transparent 0%, rgba(2, 12, 18, .16) 75%);
+    }
+    .site-shell { position: relative; z-index: 2; min-height: 100vh; }
     .site-header {
-      width: min(1120px, calc(100% - 40px));
+      width: min(1160px, calc(100% - 44px));
       margin: 0 auto;
       padding: 22px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      position: relative;
-      z-index: 5;
+      border-bottom: 1px solid rgba(173, 230, 231, .08);
     }
-    .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 780; letter-spacing: -.035em; }
     .brand-mark {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(133, 218, 241, .35);
-      border-radius: 14px;
-      color: #b7f2ff;
-      background: linear-gradient(145deg, rgba(89, 190, 218, .24), rgba(101, 125, 220, .16));
-      box-shadow: inset 0 1px rgba(255,255,255,.12), 0 8px 26px rgba(55, 163, 199, .12);
-      font-size: 15px;
+      width: 41px; height: 41px; display: grid; place-items: center;
+      border: 1px solid rgba(139, 229, 220, .34); border-radius: 14px;
+      background: linear-gradient(145deg, rgba(94, 211, 195, .22), rgba(85, 154, 203, .17));
+      box-shadow: inset 0 1px rgba(255,255,255,.13), 0 8px 25px rgba(61, 182, 172, .12);
+      color: #d5fffa; font-size: 13px;
     }
-    .brand-name { font-size: 15px; }
-    .brand-name span { color: var(--muted); font-weight: 550; }
-    .nav { display: flex; align-items: center; gap: 26px; color: var(--muted); font-size: 13px; }
-    .nav a { transition: color .2s ease; }
-    .nav a:hover { color: var(--text); }
-    .nav-cta {
-      padding: 10px 15px;
-      border: 1px solid rgba(132, 210, 235, .25);
-      border-radius: 999px;
-      color: #d9f7ff !important;
-      background: rgba(73, 156, 190, .12);
+    .brand-name { font-size: 14px; }
+    .brand-name span { color: #a9c7ca; font-weight: 550; }
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .nav { display: flex; align-items: center; gap: 7px; padding: 5px; border: 1px solid rgba(172, 229, 230, .12); border-radius: 999px; background: rgba(8, 28, 37, .5); backdrop-filter: blur(18px); }
+    .nav-tab {
+      border: 0; border-radius: 999px; padding: 9px 17px; background: transparent;
+      color: #a9c3c8; font-size: 12px; font-weight: 720; cursor: pointer;
+      transition: color .2s ease, background .2s ease, box-shadow .2s ease;
     }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab[aria-current="page"] { color: #062025; background: linear-gradient(110deg, #a5f0df, #9dddf0); box-shadow: 0 5px 20px rgba(109, 219, 207, .17); }
+    .music-toggle {
+      min-height: 39px; padding: 0 13px; display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(150, 222, 221, .18); border-radius: 999px;
+      background: rgba(8, 28, 37, .56); color: #c7e7e5; font-size: 11px; font-weight: 720;
+      cursor: pointer; backdrop-filter: blur(16px); transition: background .2s ease, border-color .2s ease;
+    }
+    .music-toggle:hover { background: rgba(27, 75, 80, .62); border-color: rgba(150, 222, 221, .38); }
+    .music-icon { font-size: 15px; color: var(--teal); }
 
-    .hero {
-      width: min(1120px, calc(100% - 40px));
-      min-height: 570px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr);
-      align-items: center;
-      gap: 56px;
-      padding: 68px 0 112px;
-      position: relative;
+    main { width: min(1160px, calc(100% - 44px)); margin: 0 auto; }
+    .page { animation: page-in .42s ease both; }
+    .page[hidden] { display: none; }
+    .home-hero {
+      min-height: min(760px, calc(100vh - 86px));
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      padding: 90px 0 120px; position: relative;
     }
+    .hero-content { max-width: 790px; }
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 7px 12px;
-      border: 1px solid rgba(137, 218, 239, .2);
-      border-radius: 999px;
-      background: rgba(72, 152, 187, .09);
-      color: #bdefff;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .13em;
-      text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px;
+      border: 1px solid rgba(134, 225, 216, .22); border-radius: 999px;
+      background: rgba(13, 56, 62, .38); color: #c5fff3; font-size: 10px;
+      font-weight: 800; letter-spacing: .15em; text-transform: uppercase; backdrop-filter: blur(12px);
     }
-    .eyebrow-dot { width: 6px; height: 6px; background: var(--mint); border-radius: 50%; box-shadow: 0 0 14px var(--mint); }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #8ef1d8; box-shadow: 0 0 15px #8ef1d8; }
     h1 {
-      max-width: 680px;
-      margin: 22px 0 18px;
-      font-size: clamp(44px, 7vw, 78px);
-      line-height: .99;
-      letter-spacing: -.065em;
-      font-weight: 780;
+      max-width: 820px; margin: 25px 0 19px; font-size: clamp(48px, 8.2vw, 94px);
+      line-height: .98; letter-spacing: -.075em; font-weight: 820;
     }
     h1 .gradient {
-      background: linear-gradient(95deg, #b9f4ff 4%, #81caff 52%, #a4b6ff 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      background: linear-gradient(100deg, #d7fff4 2%, #8ee4e0 48%, #9bcaff 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .hero-copy { max-width: 530px; color: var(--muted); font-size: 16px; }
-    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .hero-copy { max-width: 560px; color: #b1cdd0; font-size: 16px; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
     .button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 46px;
-      padding: 0 18px;
-      border: 1px solid transparent;
-      border-radius: 13px;
-      font-size: 13px;
-      font-weight: 750;
-      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+      min-height: 47px; padding: 0 19px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      border: 1px solid transparent; border-radius: 14px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: transform .2s ease, background .2s ease, border-color .2s ease;
     }
     .button:hover { transform: translateY(-2px); }
-    .button-primary {
-      color: #061521;
-      background: linear-gradient(110deg, #a5edfa, #91caff 65%, #aebeff);
-      box-shadow: 0 10px 28px rgba(104, 197, 226, .18);
-    }
-    .button-secondary { color: #d6edf9; border-color: var(--line); background: rgba(255,255,255,.035); }
+    .button-primary { color: #062025; background: linear-gradient(110deg, #a8f3e2, #9bdcf3); box-shadow: 0 12px 30px rgba(97, 207, 193, .16); }
+    .button-secondary { color: #d4eeed; background: rgba(10, 35, 45, .48); border-color: rgba(165, 224, 225, .18); backdrop-filter: blur(12px); }
+    .hero-note { margin-top: 32px; color: rgba(171, 207, 209, .72); font-size: 11px; letter-spacing: .025em; }
+    .hero-note span { color: #a9f0df; }
 
-    .hero-art {
-      min-height: 340px;
-      display: grid;
-      place-items: center;
-      position: relative;
+    .features-page { padding: 72px 0 90px; min-height: calc(100vh - 86px); }
+    .section-kicker { color: #8de1d4; font-size: 10px; font-weight: 850; letter-spacing: .17em; text-transform: uppercase; }
+    .page-heading { margin: 8px 0 12px; font-size: clamp(34px, 5vw, 54px); line-height: 1.04; letter-spacing: -.06em; }
+    .section-copy { margin: 0; max-width: 620px; color: var(--muted); font-size: 14px; }
+    .game-select-wrap { margin-top: 34px; }
+    .game-select-label { display: block; margin-bottom: 12px; color: #b7d5d6; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .game-select {
+      width: min(100%, 430px); min-height: 76px; padding: 14px 17px; display: flex; align-items: center; gap: 14px;
+      text-align: left; border: 1px solid rgba(151, 225, 220, .22); border-radius: 18px;
+      background: linear-gradient(135deg, rgba(15, 54, 62, .84), rgba(10, 35, 48, .78));
+      box-shadow: 0 16px 45px rgba(0, 10, 17, .19); cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
     }
-    .orb {
-      width: min(330px, 75vw);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      position: relative;
-      background:
-        radial-gradient(circle at 34% 26%, rgba(204, 250, 255, .9), rgba(111, 204, 232, .52) 10%, transparent 28%),
-        radial-gradient(circle at 65% 70%, rgba(129, 151, 255, .68), transparent 34%),
-        linear-gradient(145deg, rgba(71, 191, 215, .28), rgba(72, 111, 190, .12) 58%, rgba(137, 157, 255, .23));
-      border: 1px solid rgba(194, 238, 255, .32);
-      box-shadow: inset -26px -30px 80px rgba(15, 38, 89, .45), inset 12px 12px 55px rgba(203, 249, 255, .18), 0 0 95px rgba(76, 182, 218, .15);
-      animation: float 8s ease-in-out infinite;
-    }
-    .orb::before, .orb::after {
-      content: "";
-      position: absolute;
-      inset: -18px;
-      border: 1px solid rgba(150, 224, 245, .2);
-      border-radius: 50%;
-      transform: rotateX(68deg) rotate(-24deg);
-    }
-    .orb::after { inset: -42px; opacity: .55; transform: rotateX(68deg) rotate(34deg); }
-    .orb-core {
-      position: absolute;
-      inset: 20%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 38% 30%, rgba(236, 255, 255, .52), rgba(120, 209, 239, .08) 60%, transparent 70%);
-      filter: blur(5px);
-    }
-    .art-label {
-      position: absolute;
-      right: 0;
-      bottom: 5px;
-      padding: 12px 15px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(8, 24, 40, .78);
-      color: #c8e3f2;
-      font-size: 11px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-    }
+    .game-select:hover, .game-select[aria-pressed="true"] { transform: translateY(-2px); border-color: rgba(142, 238, 224, .56); background: linear-gradient(135deg, rgba(20, 72, 77, .92), rgba(13, 43, 60, .88)); }
+    .game-icon { flex: 0 0 auto; width: 45px; height: 45px; display: grid; place-items: center; border: 1px solid rgba(151, 229, 218, .2); border-radius: 14px; background: rgba(112, 207, 192, .11); font-size: 21px; }
+    .game-select-text { min-width: 0; flex: 1; }
+    .game-select-title { display: block; color: #f0fffc; font-size: 14px; font-weight: 800; }
+    .game-select-sub { display: block; margin-top: 3px; color: #a9c9cb; font-size: 10px; }
+    .game-arrow { color: #9ce7dd; font-size: 20px; }
 
-    .wave-band {
-      position: absolute;
-      z-index: -1;
-      left: -8%;
-      width: 116%;
-      height: 190px;
-      pointer-events: none;
-      opacity: .72;
-      background-repeat: repeat-x;
-      background-size: 1100px 190px;
-      animation: wave-drift 32s linear infinite;
+    .game-detail { margin-top: 34px; animation: page-in .35s ease both; }
+    .game-detail[hidden] { display: none; }
+    .game-banner {
+      padding: 25px; display: flex; align-items: center; justify-content: space-between; gap: 22px;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(115deg, rgba(12, 46, 55, .9), rgba(9, 31, 45, .82));
+      box-shadow: var(--shadow); backdrop-filter: blur(18px);
     }
-    .wave-top { bottom: -5px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 190'%3E%3Cpath d='M0 75 C150 8 270 145 430 84 S690 20 830 83 1000 130 1100 68 V190 H0Z' fill='%231a6079' fill-opacity='.27'/%3E%3Cpath d='M0 104 C170 43 290 160 465 103 S720 46 870 99 1010 154 1100 91 V190 H0Z' fill='%232d8fac' fill-opacity='.18'/%3E%3Cpath d='M0 132 C180 90 300 180 485 130 S740 88 900 126 1020 170 1100 124 V190 H0Z' fill='%2379cde0' fill-opacity='.09'/%3E%3C/svg%3E"); }
-    .wave-bottom { bottom: -38px; opacity: .3; transform: scaleY(-1); animation-duration: 46s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 190'%3E%3Cpath d='M0 75 C150 8 270 145 430 84 S690 20 830 83 1000 130 1100 68 V190 H0Z' fill='%234b7cc3' fill-opacity='.36'/%3E%3Cpath d='M0 112 C170 43 290 160 465 103 S720 46 870 99 1010 154 1100 91 V190 H0Z' fill='%232a9eb2' fill-opacity='.2'/%3E%3C/svg%3E"); }
+    .game-banner h3 { margin: 5px 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.045em; }
+    .game-banner p { margin: 0; color: var(--muted); font-size: 12px; }
+    .game-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .meta-pill { padding: 7px 10px; border: 1px solid rgba(153, 218, 218, .15); border-radius: 999px; color: #c0e4e1; background: rgba(98, 173, 169, .09); font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .meta-pill.status-pill { color: #f1d8a7; border-color: rgba(235, 193, 125, .23); background: rgba(204, 151, 71, .1); }
 
-    .section { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 68px 0; position: relative; }
-    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 22px; margin-bottom: 26px; }
-    .section-kicker { color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-    h2 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.08; letter-spacing: -.045em; }
-    .section-description { max-width: 400px; margin: 0; color: var(--muted); font-size: 13px; }
-    .mod-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .mod-card {
-      min-height: 245px;
-      padding: 21px;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: linear-gradient(150deg, rgba(20, 47, 70, .83), rgba(10, 27, 45, .72));
-      box-shadow: 0 18px 45px rgba(0,0,0,.12);
-      transition: transform .24s ease, border-color .24s ease, background .24s ease;
+    .features-toolbar { margin: 22px 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .features-count { color: #bad5d7; font-size: 11px; font-weight: 750; }
+    .feature-search-wrap { width: min(100%, 300px); position: relative; }
+    .feature-search-wrap span { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #8cb5b8; font-size: 13px; pointer-events: none; }
+    .feature-search {
+      width: 100%; height: 40px; padding: 0 13px 0 36px; outline: none;
+      border: 1px solid rgba(157, 216, 218, .16); border-radius: 12px;
+      background: rgba(6, 25, 34, .62); color: var(--text); font-size: 11px;
+      transition: border-color .2s ease, background .2s ease;
     }
-    .mod-card:hover { transform: translateY(-5px); border-color: rgba(126, 213, 237, .34); background: linear-gradient(150deg, rgba(25, 59, 83, .9), rgba(11, 31, 51, .84)); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .card-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 14px; background: rgba(116, 204, 227, .11); border: 1px solid rgba(116, 204, 227, .16); font-size: 19px; }
-    .status { padding: 6px 9px; border-radius: 999px; background: rgba(238, 190, 111, .1); border: 1px solid rgba(238, 190, 111, .2); color: #f0d39f; font-size: 9px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
-    .status-neutral { color: #b9d1e4; background: rgba(154, 190, 216, .08); border-color: rgba(154, 190, 216, .15); }
-    .mod-card h3 { margin: 23px 0 8px; font-size: 18px; letter-spacing: -.025em; }
-    .mod-card p { margin: 0; color: var(--muted); font-size: 12px; }
-    .card-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 21px; }
-    .tag { padding: 5px 8px; border-radius: 7px; background: rgba(136, 183, 212, .08); color: #b7cede; font-size: 10px; }
-
-    .lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
-    .info-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 24px; box-shadow: var(--shadow); }
-    .info-panel p { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
-    .music-panel { display: flex; flex-direction: column; gap: 14px; }
-    .music-title { display: flex; align-items: center; gap: 11px; }
-    .music-title .card-icon { flex: 0 0 auto; }
-    .music-title h3 { margin: 0; font-size: 15px; }
-    .music-title p { margin: 2px 0 0; font-size: 11px; }
-    .video-frame { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: #030b13; }
-    .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .music-credit { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; }
-    .music-credit a { color: #bdeeff; }
-    .guide-list { margin: 17px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-    .guide-list li { display: flex; gap: 12px; align-items: flex-start; color: #d7e8f3; font-size: 12px; }
-    .guide-num { width: 23px; height: 23px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid rgba(129, 203, 228, .24); border-radius: 8px; background: rgba(93, 164, 192, .1); color: #b6edfa; font-size: 10px; font-weight: 800; }
-
-    .footer { width: min(1120px, calc(100% - 40px)); margin: 20px auto 0; padding: 25px 0 34px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); color: #7893a8; font-size: 11px; }
-    .footer strong { color: #bbd5e5; font-weight: 650; }
-
-    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-14px) rotate(3deg); } }
-    @keyframes wave-drift { from { background-position-x: 0; } to { background-position-x: 1100px; } }
-    @media (max-width: 820px) {
-      .hero { grid-template-columns: 1fr; gap: 14px; padding-top: 65px; min-height: auto; }
-      .hero-art { min-height: 310px; }
-      .orb { width: 245px; }
-      .art-label { right: 8%; }
-      .mod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .section-heading { align-items: start; flex-direction: column; }
+    .feature-search:focus { border-color: rgba(132, 228, 214, .55); background: rgba(8, 33, 42, .9); }
+    .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .category-card {
+      min-width: 0; padding: 18px 18px 16px; border: 1px solid rgba(157, 218, 220, .14); border-radius: 17px;
+      background: linear-gradient(145deg, rgba(9, 35, 45, .78), rgba(7, 26, 38, .72));
+      box-shadow: 0 14px 36px rgba(0, 8, 13, .15); backdrop-filter: blur(16px);
     }
-    @media (max-width: 600px) {
-      .site-header, .hero, .section, .footer { width: min(100% - 30px, 1120px); }
-      .site-header { padding: 16px 0; }
-      .nav { gap: 14px; font-size: 11px; }
-      .nav a:not(.nav-cta) { display: none; }
-      .nav-cta { padding: 8px 11px; }
-      .hero { padding: 65px 0 100px; }
+    .category-card h4 { margin: 0 0 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; letter-spacing: -.015em; }
+    .category-count { color: #8ccbc8; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .feature-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 0; margin: 0; list-style: none; }
+    .feature-item {
+      min-height: 34px; padding: 7px 9px; display: flex; align-items: flex-start; gap: 8px;
+      border: 1px solid rgba(159, 216, 217, .09); border-radius: 9px; background: rgba(123, 186, 186, .045);
+      color: #d7e9e8; font-size: 10px; line-height: 1.35;
+    }
+    .feature-number { flex: 0 0 auto; min-width: 17px; color: #7ec8c0; font-size: 9px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .feature-name { min-width: 0; flex: 1; }
+    .host-tag { flex: 0 0 auto; margin-left: 3px; padding: 3px 5px; border-radius: 5px; color: #f0d5a7; background: rgba(199, 147, 70, .12); font-size: 7px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+    .base-note { margin: -5px 0 12px; color: #a5c5c8; font-size: 10px; }
+    .empty-search { display: none; margin: 16px 0 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; color: var(--muted); text-align: center; background: rgba(5, 25, 34, .6); font-size: 12px; }
+    .empty-search.visible { display: block; }
+    .footer {
+      width: min(1160px, calc(100% - 44px)); margin: 30px auto 0; padding: 22px 0 30px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      border-top: 1px solid rgba(173, 230, 231, .09); color: #89a9ad; font-size: 10px;
+    }
+    .footer strong { color: #c3e8e3; font-weight: 750; }
+
+    @keyframes page-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 760px) {
+      .site-header, main, .footer { width: min(100% - 30px, 1160px); }
+      .home-hero { min-height: calc(100vh - 78px); padding: 70px 0 95px; }
+      .game-banner { align-items: flex-start; flex-direction: column; }
+      .game-meta { justify-content: flex-start; }
+      .features-toolbar { align-items: flex-start; flex-direction: column; }
+      .feature-search-wrap { width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .site-header { padding: 15px 0; gap: 10px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 35px; height: 35px; border-radius: 11px; }
+      .brand-name { font-size: 11px; }
+      .header-right { gap: 7px; }
+      .nav { gap: 1px; padding: 3px; }
+      .nav-tab { padding: 8px 11px; font-size: 10px; }
+      .music-toggle { width: 37px; min-height: 37px; padding: 0; justify-content: center; }
+      .music-toggle .music-label { display: none; }
+      .home-hero { padding: 65px 0 80px; }
       .hero-copy { font-size: 14px; }
-      .hero-art { min-height: 265px; }
-      .orb { width: 210px; }
-      .mod-grid, .lower-grid { grid-template-columns: 1fr; }
-      .mod-card { min-height: 215px; }
-      .section { padding: 48px 0; }
-      .footer { align-items: flex-start; flex-direction: column; }
+      .features-page { padding: 50px 0 70px; }
+      .category-grid { grid-template-columns: 1fr; }
+      .feature-list { grid-template-columns: 1fr 1fr; }
+      .category-card { padding: 15px; }
+      .game-banner { padding: 19px; }
+      .footer { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 370px) {
+      .brand-name span { display: none; }
+      .feature-list { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -294,123 +248,477 @@
   </style>
 </head>
 <body>
-  <div class="page-shell">
-    <div class="ambient-glow glow-one"></div>
-    <div class="ambient-glow glow-two"></div>
+  <canvas id="waterCanvas" aria-hidden="true"></canvas>
+  <div class="water-shade" aria-hidden="true"></div>
+  <audio id="ambientAudio" src="ambient.mp3" autoplay loop preload="auto"></audio>
 
+  <div class="site-shell">
     <header class="site-header">
-      <a class="brand" href="#home" aria-label="Claude VR Modding home">
+      <a class="brand" href="#home" aria-label="Claude VR Modding home" data-page-link="home">
         <span class="brand-mark">CV</span>
         <span class="brand-name">CLAUDE <span>VR MODDING</span></span>
       </a>
-      <nav class="nav" aria-label="Main navigation">
-        <a href="#mods">Mods</a>
-        <a href="#about">About</a>
-        <a class="nav-cta" href="#music">Relax & listen ↗</a>
-      </nav>
+      <div class="header-right">
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-tab" type="button" data-page="home" aria-current="page">Home</button>
+          <button class="nav-tab" type="button" data-page="features">Features</button>
+        </nav>
+        <button class="music-toggle" id="musicToggle" type="button" aria-label="Enable background music" title="Enable background music">
+          <span class="music-icon" id="musicIcon">♫</span><span class="music-label" id="musicLabel">Enable music</span>
+        </button>
+      </div>
     </header>
 
     <main>
-      <section class="hero" id="home">
-        <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> VR projects & modifications</div>
-          <h1>Explore beyond<br><span class="gradient">the ordinary.</span></h1>
-          <p class="hero-copy">A home for VR mods, experiments, tools, and guides. Discover projects, see what's being worked on, and find the information you need in one place.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#mods">Explore projects <span aria-hidden="true">↓</span></a>
-            <a class="button button-secondary" href="#about">About this hub</a>
+      <section class="page home-page" id="homePage">
+        <div class="home-hero">
+          <div class="hero-content">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> VR GAME MODDING</div>
+            <h1>Claude VR<br><span class="gradient">Modding.</span></h1>
+            <p class="hero-copy">A collection of VR game mods and projects. Explore what each mod includes, browse its features, and find everything in one place.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" type="button" data-go-features>Explore features <span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="hero-note"><span>●</span> Built around Meta Quest modding.</p>
           </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orb"><div class="orb-core"></div></div>
-          <div class="art-label">A calmer corner of VR&nbsp; ✦</div>
-        </div>
-        <div class="wave-band wave-top"></div>
-        <div class="wave-band wave-bottom"></div>
-      </section>
-
-      <section class="section" id="mods">
-        <div class="section-heading">
-          <div>
-            <div class="section-kicker">The collection</div>
-            <h2>Projects & mods</h2>
-          </div>
-          <p class="section-description">A growing collection of VR projects. More pages, features, and details can be added as projects develop.</p>
-        </div>
-        <div class="mod-grid">
-          <article class="mod-card">
-            <div class="card-top">
-              <div class="card-icon" aria-hidden="true">👻</div>
-              <span class="status">In development</span>
-            </div>
-            <h3>Gold's Spooky Terror</h3>
-            <p>A root-based mod project for Gold's Spooky Terror. Details and an installation guide will be added when the release is ready.</p>
-            <div class="card-tags"><span class="tag">Meta Quest</span><span class="tag">Root required</span><span class="tag">VRFrida</span></div>
-          </article>
-          <article class="mod-card">
-            <div class="card-top">
-              <div class="card-icon" aria-hidden="true">🧩</div>
-              <span class="status status-neutral">More coming</span>
-            </div>
-            <h3>More VR projects</h3>
-            <p>Additional game mods and experiments will have their own pages here as they become ready to share.</p>
-            <div class="card-tags"><span class="tag">Projects</span><span class="tag">Updates</span></div>
-          </article>
-          <article class="mod-card">
-            <div class="card-top">
-              <div class="card-icon" aria-hidden="true">🛠️</div>
-              <span class="status status-neutral">Planned</span>
-            </div>
-            <h3>Tools & guides</h3>
-            <p>A place for useful VR utilities, setup notes, tutorials, and other resources related to the projects.</p>
-            <div class="card-tags"><span class="tag">Utilities</span><span class="tag">Tutorials</span></div>
-          </article>
         </div>
       </section>
 
-      <section class="section" id="about">
-        <div class="lower-grid">
-          <div class="info-panel">
-            <div class="section-kicker">About</div>
-            <h2>A home for VR creativity.</h2>
-            <p>Claude VR Modding brings projects together in one clean place. Each project can have its own feature list, compatibility notes, installation instructions, screenshots, and changelog.</p>
-            <ul class="guide-list">
-              <li><span class="guide-num">01</span><span>Browse projects and see their current development status.</span></li>
-              <li><span class="guide-num">02</span><span>Read setup instructions and requirements for each release.</span></li>
-              <li><span class="guide-num">03</span><span>Check back for new projects and updates.</span></li>
-            </ul>
+      <section class="page features-page" id="featuresPage" hidden>
+        <div class="section-kicker">Mod library</div>
+        <h2 class="page-heading">Features</h2>
+        <p class="section-copy">Choose a game to see the mods and features available for it.</p>
+
+        <div class="game-select-wrap">
+          <span class="game-select-label">Games</span>
+          <button class="game-select" id="gstSelect" type="button" aria-pressed="false" aria-controls="gstDetails">
+            <span class="game-icon" aria-hidden="true">👻</span>
+            <span class="game-select-text">
+              <span class="game-select-title">Gold's Spooky Terror</span>
+              <span class="game-select-sub">Root mod · VRFrida Quest</span>
+            </span>
+            <span class="game-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <section class="game-detail" id="gstDetails" hidden aria-label="Gold's Spooky Terror features">
+          <div class="game-banner">
+            <div>
+              <div class="section-kicker">Selected game</div>
+              <h3>👻 Gold's Spooky Terror</h3>
+              <p>Root mod for Gold's Spooky Terror, loaded through VRFrida Quest.</p>
+            </div>
+            <div class="game-meta">
+              <span class="meta-pill status-pill">In development</span>
+              <span class="meta-pill">Root required</span>
+              <span class="meta-pill">84 features</span>
+            </div>
           </div>
 
-          <div class="info-panel music-panel" id="music">
-            <div class="music-title">
-              <div class="card-icon" aria-hidden="true">♫</div>
-              <div>
-                <h3>A little background music</h3>
-                <p>Optional peaceful instrumental music from YouTube.</p>
-              </div>
-            </div>
-            <div class="video-frame">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/qycqF1CWcXg?rel=0"
-                title="Relaxing instrumental music by relaxdaily"
-                loading="lazy"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
-            </div>
-            <div class="music-credit">
-              <span>Music: relaxdaily · B-Sides No. 1</span>
-              <a href="https://www.youtube.com/watch?v=qycqF1CWcXg" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
-            </div>
+          <div class="features-toolbar">
+            <span class="features-count">84 features · 12 categories</span>
+            <label class="feature-search-wrap">
+              <span aria-hidden="true">⌕</span>
+              <input class="feature-search" id="featureSearch" type="search" placeholder="Search features..." autocomplete="off" aria-label="Search Gold's Spooky Terror features">
+            </label>
           </div>
-        </div>
+
+          <div class="category-grid" id="categoryGrid">
+            <article class="category-card" data-category="Main">
+              <h4>Main <span class="category-count">4 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="panic"><span class="feature-number">01</span><span class="feature-name">PANIC</span></li>
+                <li class="feature-item" data-search="reset head"><span class="feature-number">02</span><span class="feature-name">Reset Head</span></li>
+                <li class="feature-item" data-search="reset body"><span class="feature-number">03</span><span class="feature-name">Reset Body</span></li>
+                <li class="feature-item" data-search="reset all"><span class="feature-number">04</span><span class="feature-name">Reset All</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Cosmetics and identity">
+              <h4>Cosmetics and identity <span class="category-count">4 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="unlock all cosmetics skins"><span class="feature-number">05</span><span class="feature-name">Unlock All cosmetics and skins</span></li>
+                <li class="feature-item" data-search="keep cosmetics unlocked"><span class="feature-number">06</span><span class="feature-name">Keep Cosmetics Unlocked</span></li>
+                <li class="feature-item" data-search="set name"><span class="feature-number">07</span><span class="feature-name">Set Name</span></li>
+                <li class="feature-item" data-search="set colour color"><span class="feature-number">08</span><span class="feature-name">Set Colour</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Guns">
+              <h4>Guns <span class="category-count">7 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="spawn prefab"><span class="feature-number">09</span><span class="feature-name">Spawn Prefab</span></li>
+                <li class="feature-item" data-search="drag host only"><span class="feature-number">10</span><span class="feature-name">Drag</span><span class="host-tag">Host only</span></li>
+                <li class="feature-item" data-search="drag all host only"><span class="feature-number">11</span><span class="feature-name">Drag All</span><span class="host-tag">Host only</span></li>
+                <li class="feature-item" data-search="delete"><span class="feature-number">12</span><span class="feature-name">Delete</span></li>
+                <li class="feature-item" data-search="become monster host only"><span class="feature-number">13</span><span class="feature-name">Become Monster</span><span class="host-tag">Host only</span></li>
+                <li class="feature-item" data-search="jumpscare"><span class="feature-number">14</span><span class="feature-name">Jumpscare</span></li>
+                <li class="feature-item" data-search="copycat"><span class="feature-number">15</span><span class="feature-name">Copycat</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Gods and prefabs">
+              <h4>Gods and prefabs <span class="category-count">9 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="scan gods"><span class="feature-number">16</span><span class="feature-name">Scan Gods</span></li>
+                <li class="feature-item" data-search="spawn god"><span class="feature-number">17</span><span class="feature-name">Spawn God</span></li>
+                <li class="feature-item" data-search="spawn all gods"><span class="feature-number">18</span><span class="feature-name">Spawn All Gods</span></li>
+                <li class="feature-item" data-search="remove god"><span class="feature-number">19</span><span class="feature-name">Remove God</span></li>
+                <li class="feature-item" data-search="scan prefabs"><span class="feature-number">20</span><span class="feature-name">Scan Prefabs</span></li>
+                <li class="feature-item" data-search="spawn in front"><span class="feature-number">21</span><span class="feature-name">Spawn In Front</span></li>
+                <li class="feature-item" data-search="become prefab"><span class="feature-number">22</span><span class="feature-name">Become Prefab</span></li>
+                <li class="feature-item" data-search="delete my spawns"><span class="feature-number">23</span><span class="feature-name">Delete My Spawns</span></li>
+                <li class="feature-item" data-search="spawn delay"><span class="feature-number">24</span><span class="feature-name">Spawn Delay</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Body and invisibility">
+              <h4>Body and invisibility <span class="category-count">7 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="go invisible"><span class="feature-number">25</span><span class="feature-name">Go Invisible</span></li>
+                <li class="feature-item" data-search="get rig back"><span class="feature-number">26</span><span class="feature-name">Get Rig Back</span></li>
+                <li class="feature-item" data-search="ghost mode"><span class="feature-number">27</span><span class="feature-name">Ghost Mode</span></li>
+                <li class="feature-item" data-search="stop being prefab"><span class="feature-number">28</span><span class="feature-name">Stop Being Prefab</span></li>
+                <li class="feature-item" data-search="monster vanish"><span class="feature-number">29</span><span class="feature-name">Monster Vanish</span></li>
+                <li class="feature-item" data-search="weeping angel"><span class="feature-number">30</span><span class="feature-name">Weeping Angel</span></li>
+                <li class="feature-item" data-search="worn height"><span class="feature-number">31</span><span class="feature-name">Worn Height</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Movement">
+              <h4>Movement <span class="category-count">5 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="joystick fly"><span class="feature-number">32</span><span class="feature-name">Joystick Fly</span></li>
+                <li class="feature-item" data-search="fly speed"><span class="feature-number">33</span><span class="feature-name">Fly Speed</span></li>
+                <li class="feature-item" data-search="speed boost"><span class="feature-number">34</span><span class="feature-name">Speed Boost</span></li>
+                <li class="feature-item" data-search="speed multiplier"><span class="feature-number">35</span><span class="feature-name">Speed Multiplier</span></li>
+                <li class="feature-item" data-search="wall walk"><span class="feature-number">36</span><span class="feature-name">Wall Walk</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Visuals and ESP">
+              <h4>Visuals and ESP <span class="category-count">5 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="player tracers"><span class="feature-number">37</span><span class="feature-name">Player Tracers</span></li>
+                <li class="feature-item" data-search="god tracers"><span class="feature-number">38</span><span class="feature-name">God Tracers</span></li>
+                <li class="feature-item" data-search="player esp name distance"><span class="feature-number">39</span><span class="feature-name">Player ESP (name and distance)</span></li>
+                <li class="feature-item" data-search="monster esp name distance"><span class="feature-number">40</span><span class="feature-name">Monster ESP (name and distance)</span></li>
+                <li class="feature-item" data-search="full bright no fog glow shadows"><span class="feature-number">41</span><span class="feature-name">Full Bright (no fog, glow or shadows)</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Game mods">
+              <h4>Game mods <span class="category-count">3 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="god mode"><span class="feature-number">42</span><span class="feature-name">God Mode</span></li>
+                <li class="feature-item" data-search="punch mode"><span class="feature-number">43</span><span class="feature-name">Punch Mode</span></li>
+                <li class="feature-item" data-search="anti jumpscare"><span class="feature-number">44</span><span class="feature-name">Anti Jumpscare</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Room Photon PlayFab">
+              <h4>Room, Photon and PlayFab <span class="category-count">10 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="join code room code box"><span class="feature-number">45</span><span class="feature-name">Join Code (uses the Room Code box)</span></li>
+                <li class="feature-item" data-search="join random"><span class="feature-number">46</span><span class="feature-name">Join Random</span></li>
+                <li class="feature-item" data-search="leave room"><span class="feature-number">47</span><span class="feature-name">Leave Room</span></li>
+                <li class="feature-item" data-search="disconnect"><span class="feature-number">48</span><span class="feature-name">Disconnect</span></li>
+                <li class="feature-item" data-search="reconnect"><span class="feature-number">49</span><span class="feature-name">Reconnect</span></li>
+                <li class="feature-item" data-search="take host"><span class="feature-number">50</span><span class="feature-name">Take Host</span></li>
+                <li class="feature-item" data-search="take host every 5s"><span class="feature-number">51</span><span class="feature-name">Take Host Every 5s</span></li>
+                <li class="feature-item" data-search="room info"><span class="feature-number">52</span><span class="feature-name">Room Info</span></li>
+                <li class="feature-item" data-search="player list"><span class="feature-number">53</span><span class="feature-name">Player List</span></li>
+                <li class="feature-item" data-search="playfab status"><span class="feature-number">54</span><span class="feature-name">PlayFab Status</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Head effects">
+              <h4>Head effects <span class="category-count">9 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="head spin x"><span class="feature-number">55</span><span class="feature-name">Head Spin X</span></li>
+                <li class="feature-item" data-search="head spin y"><span class="feature-number">56</span><span class="feature-name">Head Spin Y</span></li>
+                <li class="feature-item" data-search="head spin z"><span class="feature-number">57</span><span class="feature-name">Head Spin Z</span></li>
+                <li class="feature-item" data-search="head spaz"><span class="feature-number">58</span><span class="feature-name">Head Spaz</span></li>
+                <li class="feature-item" data-search="broken neck"><span class="feature-number">59</span><span class="feature-name">Broken Neck</span></li>
+                <li class="feature-item" data-search="backwards head"><span class="feature-number">60</span><span class="feature-name">Backwards Head</span></li>
+                <li class="feature-item" data-search="upside down head"><span class="feature-number">61</span><span class="feature-name">Upside Down Head</span></li>
+                <li class="feature-item" data-search="head bobble"><span class="feature-number">62</span><span class="feature-name">Head Bobble</span></li>
+                <li class="feature-item" data-search="head jitter"><span class="feature-number">63</span><span class="feature-name">Head Jitter</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Body effects">
+              <h4>Body effects <span class="category-count">12 features</span></h4>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="body spin x"><span class="feature-number">64</span><span class="feature-name">Body Spin X</span></li>
+                <li class="feature-item" data-search="body spin y"><span class="feature-number">65</span><span class="feature-name">Body Spin Y</span></li>
+                <li class="feature-item" data-search="body spin z"><span class="feature-number">66</span><span class="feature-name">Body Spin Z</span></li>
+                <li class="feature-item" data-search="body spaz"><span class="feature-number">67</span><span class="feature-name">Body Spaz</span></li>
+                <li class="feature-item" data-search="sideways body"><span class="feature-number">68</span><span class="feature-name">Sideways Body</span></li>
+                <li class="feature-item" data-search="180 body"><span class="feature-number">69</span><span class="feature-name">180 Body</span></li>
+                <li class="feature-item" data-search="body jitter"><span class="feature-number">70</span><span class="feature-name">Body Jitter</span></li>
+                <li class="feature-item" data-search="lean mode"><span class="feature-number">71</span><span class="feature-name">Lean Mode</span></li>
+                <li class="feature-item" data-search="helicopter body"><span class="feature-number">72</span><span class="feature-name">Helicopter Body</span></li>
+                <li class="feature-item" data-search="twist mode"><span class="feature-number">73</span><span class="feature-name">Twist Mode</span></li>
+                <li class="feature-item" data-search="rotation speed"><span class="feature-number">74</span><span class="feature-name">Rotation Speed</span></li>
+                <li class="feature-item" data-search="rotation angle"><span class="feature-number">75</span><span class="feature-name">Rotation Angle</span></li>
+              </ul>
+            </article>
+
+            <article class="category-card" data-category="Base menu preset mods">
+              <h4>Base menu preset mods <span class="category-count">9 features</span></h4>
+              <p class="base-note">These come with the base menu, not from me.</p>
+              <ul class="feature-list">
+                <li class="feature-item" data-search="fly base menu"><span class="feature-number">76</span><span class="feature-name">Fly</span></li>
+                <li class="feature-item" data-search="super jump base menu"><span class="feature-number">77</span><span class="feature-name">Super Jump</span></li>
+                <li class="feature-item" data-search="noclip base menu"><span class="feature-number">78</span><span class="feature-name">Noclip</span></li>
+                <li class="feature-item" data-search="freeze in place base menu"><span class="feature-number">79</span><span class="feature-name">Freeze In Place</span></li>
+                <li class="feature-item" data-search="long arms base menu"><span class="feature-number">80</span><span class="feature-name">Long Arms</span></li>
+                <li class="feature-item" data-search="platforms base menu"><span class="feature-number">81</span><span class="feature-name">Platforms</span></li>
+                <li class="feature-item" data-search="gravity base menu"><span class="feature-number">82</span><span class="feature-name">Gravity</span></li>
+                <li class="feature-item" data-search="size changer base menu"><span class="feature-number">83</span><span class="feature-name">Size Changer</span></li>
+                <li class="feature-item" data-search="teleport gun base menu"><span class="feature-number">84</span><span class="feature-name">Teleport Gun</span></li>
+              </ul>
+            </article>
+          </div>
+          <p class="empty-search" id="emptySearch">No features match that search.</p>
+        </section>
       </section>
     </main>
 
     <footer class="footer">
-      <span><strong>Claude VR Modding</strong> · A community project hub</span>
-      <span>Made for VR enthusiasts ✦</span>
+      <span><strong>Claude VR Modding</strong> · VR game mod showcases</span>
+      <span>Made for Meta Quest modding.</span>
     </footer>
   </div>
+
+  <script>
+    // Simple two-tab navigation.
+    const pageButtons = [...document.querySelectorAll('[data-page]')];
+    const homePage = document.getElementById('homePage');
+    const featuresPage = document.getElementById('featuresPage');
+    function showPage(name) {
+      const isHome = name === 'home';
+      homePage.hidden = !isHome;
+      featuresPage.hidden = isHome;
+      pageButtons.forEach(button => {
+        if (button.dataset.page === name) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      if (!isHome) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    pageButtons.forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
+    document.querySelector('[data-page-link="home"]').addEventListener('click', event => {
+      event.preventDefault();
+      showPage('home');
+    });
+    document.querySelector('[data-go-features]').addEventListener('click', () => showPage('features'));
+
+    // Selecting the game reveals its full feature list.
+    const gstSelect = document.getElementById('gstSelect');
+    const gstDetails = document.getElementById('gstDetails');
+    gstSelect.addEventListener('click', () => {
+      const isOpen = !gstDetails.hidden;
+      gstDetails.hidden = isOpen;
+      gstSelect.setAttribute('aria-pressed', String(!isOpen));
+      gstSelect.querySelector('.game-arrow').textContent = isOpen ? '→' : '↓';
+      if (!isOpen) setTimeout(() => gstDetails.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    });
+
+    // Search filters the feature rows and hides empty category cards.
+    const searchInput = document.getElementById('featureSearch');
+    const categoryCards = [...document.querySelectorAll('.category-card')];
+    const emptySearch = document.getElementById('emptySearch');
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleTotal = 0;
+      categoryCards.forEach(card => {
+        const items = [...card.querySelectorAll('.feature-item')];
+        let visibleInCard = 0;
+        items.forEach(item => {
+          const searchable = (item.textContent + ' ' + (item.dataset.search || '')).toLowerCase();
+          const match = !query || searchable.includes(query);
+          item.hidden = !match;
+          if (match) visibleInCard++;
+        });
+        card.hidden = visibleInCard === 0;
+        visibleTotal += visibleInCard;
+      });
+      emptySearch.classList.toggle('visible', visibleTotal === 0);
+    });
+
+    // Locally hosted, original ambient audio. Browsers may block autoplay with sound;
+    // the music button and first interaction provide a user-gesture fallback.
+    const audio = document.getElementById('ambientAudio');
+    const musicToggle = document.getElementById('musicToggle');
+    const musicLabel = document.getElementById('musicLabel');
+    const musicIcon = document.getElementById('musicIcon');
+    let audioStarted = false;
+    function updateMusicButton() {
+      const playing = !audio.paused;
+      musicLabel.textContent = playing ? 'Music on' : 'Enable music';
+      musicIcon.textContent = playing ? '♫' : '♪';
+      musicToggle.setAttribute('aria-label', playing ? 'Mute background music' : 'Enable background music');
+      musicToggle.title = playing ? 'Mute background music' : 'Enable background music';
+    }
+    async function startMusic() {
+      try {
+        audio.volume = 0.2;
+        await audio.play();
+        audioStarted = true;
+      } catch (error) {
+        audioStarted = false;
+      }
+      updateMusicButton();
+    }
+    musicToggle.addEventListener('click', async () => {
+      if (audio.paused) await startMusic();
+      else { audio.pause(); updateMusicButton(); }
+    });
+    const startOnFirstGesture = async () => {
+      if (!audioStarted && audio.paused) await startMusic();
+      if (audioStarted) {
+        window.removeEventListener('pointerdown', startOnFirstGesture);
+        window.removeEventListener('keydown', startOnFirstGesture);
+      }
+    };
+    window.addEventListener('pointerdown', startOnFirstGesture);
+    window.addEventListener('keydown', startOnFirstGesture);
+    window.addEventListener('load', startMusic);
+    audio.addEventListener('play', updateMusicButton);
+    audio.addEventListener('pause', updateMusicButton);
+
+    // Full-screen interactive water shader. Pointer movement sends soft ripples
+    // across the water surface; it remains behind every page section.
+    (function initWater() {
+      const canvas = document.getElementById('waterCanvas');
+      const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+      if (!gl) {
+        document.body.classList.add('water-fallback');
+        canvas.style.display = 'none';
+        return;
+      }
+      const vertexSource = `
+        attribute vec2 aPosition;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPosition * 0.5 + 0.5;
+          gl_Position = vec4(aPosition, 0.0, 1.0);
+        }
+      `;
+      const fragmentSource = `
+        precision mediump float;
+        varying vec2 vUv;
+        uniform vec2 uResolution;
+        uniform float uTime;
+        uniform vec2 uPointer;
+        uniform float uPointerTime;
+        void main() {
+          float aspect = uResolution.x / max(uResolution.y, 1.0);
+          vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
+          float t = uTime * 0.16;
+          float flowA = sin(p.x * 2.3 + p.y * 5.6 + t * 1.7 + sin(p.y * 2.3 - t) * 0.55);
+          float flowB = sin(p.y * 7.2 - p.x * 1.7 - t * 1.15 + sin(p.x * 2.0 + t) * 0.38);
+          float flowC = sin((p.x + p.y) * 5.1 + t * 0.82);
+          float surface = flowA * 0.46 + flowB * 0.34 + flowC * 0.20;
+          float lightLines = pow(max(0.0, sin(surface * 2.25 + p.y * 2.0)), 7.0);
+          float caustics = pow(max(0.0, sin(flowA * 1.4 + flowB * 1.7 + flowC)), 5.0);
+
+          float age = uTime - uPointerTime;
+          vec2 pointerDelta = (vUv - uPointer) * vec2(aspect, 1.0);
+          float distanceToPointer = length(pointerDelta);
+          float ring = sin(distanceToPointer * 78.0 - max(age, 0.0) * 10.5)
+                     * exp(-distanceToPointer * 3.0)
+                     * exp(-max(age, 0.0) * 1.25)
+                     * (1.0 - smoothstep(0.0, 3.5, max(age, 0.0)));
+          float nearby = exp(-distanceToPointer * 5.5) * (1.0 - smoothstep(0.0, 2.0, max(age, 0.0)));
+
+          vec3 deep = vec3(0.008, 0.035, 0.052);
+          vec3 ocean = vec3(0.018, 0.135, 0.165);
+          vec3 teal = vec3(0.055, 0.34, 0.37);
+          vec3 color = mix(deep, ocean, 0.28 + surface * 0.10 + caustics * 0.08);
+          color = mix(color, teal, lightLines * 0.17 + caustics * 0.06);
+          color += vec3(0.035, 0.16, 0.18) * ring * 0.27;
+          color += vec3(0.025, 0.10, 0.12) * nearby * 0.16;
+          float vignette = 1.0 - smoothstep(0.18, 1.15, length((vUv - 0.5) * vec2(aspect * 0.72, 1.0)));
+          color *= 0.72 + vignette * 0.28;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `;
+      function compile(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+      const vs = compile(gl.VERTEX_SHADER, vertexSource);
+      const fs = compile(gl.FRAGMENT_SHADER, fragmentSource);
+      if (!vs || !fs) {
+        document.body.classList.add('water-fallback');
+        canvas.style.display = 'none';
+        return;
+      }
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        document.body.classList.add('water-fallback');
+        canvas.style.display = 'none';
+        return;
+      }
+      gl.useProgram(program);
+      const vertices = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+      const position = gl.getAttribLocation(program, 'aPosition');
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      const resolutionLoc = gl.getUniformLocation(program, 'uResolution');
+      const timeLoc = gl.getUniformLocation(program, 'uTime');
+      const pointerLoc = gl.getUniformLocation(program, 'uPointer');
+      const pointerTimeLoc = gl.getUniformLocation(program, 'uPointerTime');
+      let pointer = [-10, -10];
+      let pointerTime = -100;
+      let startTime = performance.now();
+      let lastFrame = 0;
+      function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const width = Math.max(1, Math.floor(window.innerWidth * ratio));
+        const height = Math.max(1, Math.floor(window.innerHeight * ratio));
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          gl.viewport(0, 0, width, height);
+        }
+        gl.uniform2f(resolutionLoc, width, height);
+      }
+      function updatePointer(event) {
+        const x = event.clientX / Math.max(window.innerWidth, 1);
+        const y = 1 - event.clientY / Math.max(window.innerHeight, 1);
+        pointer = [x, y];
+        pointerTime = (performance.now() - startTime) / 1000;
+      }
+      window.addEventListener('pointermove', updatePointer, { passive: true });
+      window.addEventListener('pointerdown', updatePointer, { passive: true });
+      window.addEventListener('resize', resize);
+      resize();
+      function draw(now) {
+        requestAnimationFrame(draw);
+        if (document.hidden || now - lastFrame < 28) return;
+        lastFrame = now;
+        const time = (now - startTime) / 1000;
+        gl.uniform1f(timeLoc, time);
+        gl.uniform2f(pointerLoc, pointer[0], pointer[1]);
+        gl.uniform1f(pointerTimeLoc, pointerTime);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
 </body>
 </html>

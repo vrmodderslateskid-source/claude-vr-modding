@@ -1,23 +1,25 @@
 # Claude VR Modding website
 
-A responsive single-page landing site with animated wave backgrounds and an optional YouTube music player.
+A simple GitHub Pages site with a full-screen animated water background, pointer-reactive ripples, a Home tab, and a Features tab for game mod showcases.
 
-## Preview locally
+## Files
 
-Open `index.html` in a modern browser. The embedded YouTube player requires an internet connection.
+- `index.html` — the website.
+- `ambient.mp3` — original, locally hosted ambient music composed for this page. No YouTube embed, external music service, or ad player is used.
 
-## Publish with GitHub Pages
+## Update your existing GitHub Pages site
 
-1. Create a GitHub repository for the website.
-2. Upload `index.html` to the repository root.
-3. Open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Choose the `main` branch and `/ (root)`, then save.
+1. Open your repository: https://github.com/vrmodderslateskid-source/claude-vr-modding
+2. Upload the new `index.html` to the repository root, replacing the old one.
+3. Upload `ambient.mp3` to the repository root too. Do not put it in a subfolder.
+4. Commit the changes to the `main` branch.
+5. Keep GitHub Pages set to deploy from `main` and `/(root)`.
+6. Open https://vrmodderslateskid-source.github.io/claude-vr-modding/ and refresh. If the old page remains, hard-refresh with Ctrl+F5 or wait for Pages to finish deploying.
 
-GitHub Pages will provide the published website address in the Pages settings.
+## Music autoplay note
 
-## Customize
+The site attempts to start the locally hosted music automatically. Modern browsers often block autoplay with sound until the visitor interacts with the page. When that happens, the music button in the header starts playback with one click. The music file is included in this repository, so the page does not load a YouTube player or third-party ad player.
 
-- Edit the project cards in the `Projects & mods` section.
-- Replace the YouTube video ID in the iframe URL and the `Open on YouTube` link to use a different track.
-- Change the colors in the CSS `:root` section.
+## Edit the feature list
+
+The Gold's Spooky Terror features are listed in the `category-grid` section of `index.html`. Each feature is a `.feature-item` inside its category card. The search box filters this list automatically.
