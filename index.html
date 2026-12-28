@@ -246,16 +246,46 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   </style>
+<style>
+  :root{--bg:#1c1714;--text:#faf5ee;--muted:#cbbcae;--line:rgba(232,149,112,.2)}
+  #sea{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .water-shade{background:linear-gradient(180deg,rgba(28,23,20,.55),rgba(28,23,20,.1) 55%,rgba(28,23,20,.4))}
+  .brand-mark,.game-icon{background:rgba(217,119,87,.16);border-color:rgba(232,149,112,.4)}
+  .brand-mark svg{width:26px;height:26px;fill:none;stroke:#e8926f;stroke-width:2.5;stroke-linecap:round}
+  .nav,.music-toggle,.button-secondary,.eyebrow,.feature-search,.empty-search{background:rgba(45,35,29,.72);border-color:var(--line);color:#f3e6da}
+  .nav-tab,.brand-name span,.hero-copy,.hero-note,.section-copy,.footer,.base-note,.game-select-sub,.game-banner p{color:var(--muted)}
+  .nav-tab[aria-current="page"],.button-primary{color:#22130c;background:linear-gradient(110deg,#d97757,#f0a37e);box-shadow:0 8px 24px rgba(217,119,87,.3)}
+  h1 .gradient{background-image:linear-gradient(100deg,#ffe3cf,#e8926f 50%,#d97757)}
+  .section-kicker,.music-icon,.hero-note span,.category-count,.feature-number,.game-arrow,.features-count,.game-select-label{color:#e8926f}
+  .eyebrow-dot{background:#f0a37e;box-shadow:0 0 15px #f0a37e}
+  .game-select,.game-select:hover,.game-select[aria-pressed="true"],.game-banner,.category-card{background:rgba(43,33,27,.82);border-color:var(--line)}
+  .meta-pill,.feature-item{background:rgba(232,149,112,.07);border-color:rgba(232,149,112,.14);color:#f3e6da}
+
+  @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  .page,.game-detail{animation:none}
+  .hero-content>*,.features-page>*,.game-detail>*:not(.category-grid),.category-card{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+  .hero-content>:nth-child(2),.features-page>:nth-child(2){animation-delay:.07s}
+  .hero-content>:nth-child(3),.features-page>:nth-child(3){animation-delay:.14s}
+  .hero-content>:nth-child(n+4),.features-page>:nth-child(n+4){animation-delay:.21s}
+  .category-card:nth-child(2){animation-delay:.08s}.category-card:nth-child(3){animation-delay:.16s}
+  .category-card:nth-child(4){animation-delay:.24s}.category-card:nth-child(n+5){animation-delay:.32s}
+  .feature-item{animation:rise .45s .35s backwards;transition:translate .2s,border-color .2s,background .2s}
+  .feature-item:nth-child(even){animation-delay:.42s}
+  .feature-item:hover{translate:0 -3px;border-color:#e8926f;background:rgba(217,119,87,.2)}
+  .category-card{transition:translate .25s,border-color .25s}
+  .category-card:hover{translate:0 -4px;border-color:rgba(232,149,112,.55)}
+  @media (prefers-reduced-motion:reduce){*{animation-delay:0s!important}}
+</style>
 </head>
 <body>
-  <canvas id="waterCanvas" aria-hidden="true"></canvas>
+  <canvas id="sea" aria-hidden="true"></canvas>
   <div class="water-shade" aria-hidden="true"></div>
-  <audio id="ambientAudio" src="ambient.mp3" autoplay loop preload="auto"></audio>
+  <audio id="ambientAudio" src="music.mp3" loop preload="auto"></audio>
 
   <div class="site-shell">
     <header class="site-header">
       <a class="brand" href="#home" aria-label="Claude VR Modding home" data-page-link="home">
-        <span class="brand-mark">CV</span>
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9q3-4 6 0t6 0t6 0M3 16q3-4 6 0t6 0t6 0"/></svg></span>
         <span class="brand-name">CLAUDE <span>VR MODDING</span></span>
       </a>
       <div class="header-right">
@@ -350,7 +380,7 @@
                 <li class="feature-item" data-search="spawn prefab"><span class="feature-number">09</span><span class="feature-name">Spawn Prefab</span></li>
                 <li class="feature-item" data-search="drag host only"><span class="feature-number">10</span><span class="feature-name">Drag</span><span class="host-tag">Host only</span></li>
                 <li class="feature-item" data-search="drag all host only"><span class="feature-number">11</span><span class="feature-name">Drag All</span><span class="host-tag">Host only</span></li>
-                <li class="feature-item" data-search="delete"><span class="feature-number">12</span><span class="feature-name">Delete</span></li>
+                <li class="feature-item" data-search="delete host only"><span class="feature-number">12</span><span class="feature-name">Delete</span><span class="host-tag">Host only</span></li>
                 <li class="feature-item" data-search="become monster host only"><span class="feature-number">13</span><span class="feature-name">Become Monster</span><span class="host-tag">Host only</span></li>
                 <li class="feature-item" data-search="jumpscare"><span class="feature-number">14</span><span class="feature-name">Jumpscare</span></li>
                 <li class="feature-item" data-search="copycat"><span class="feature-number">15</span><span class="feature-name">Copycat</span></li>
@@ -591,6 +621,7 @@
     // Full-screen interactive water shader. Pointer movement sends soft ripples
     // across the water surface; it remains behind every page section.
     (function initWater() {
+      return; // replaced by the sea below
       const canvas = document.getElementById('waterCanvas');
       const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
       if (!gl) {
@@ -718,6 +749,57 @@
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
       requestAnimationFrame(draw);
+    })();
+  </script>
+  <script>
+    // Orange sea: moving the mouse leaves ripples, clicking makes a splash.
+    (function () {
+      const c = document.getElementById('sea'), g = c.getContext('2d');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w, h, ripples = [], last = 0;
+      function size() {
+        const r = Math.min(devicePixelRatio || 1, 1.5);
+        w = innerWidth; h = innerHeight;
+        c.width = w * r; c.height = h * r; g.setTransform(r, 0, 0, r, 0, 0);
+        if (still) draw(0);
+      }
+      function add(e, amp) {
+        ripples.push({ x: e.clientX, y: e.clientY, t: performance.now() / 1000, amp });
+        if (ripples.length > 24) ripples.shift();
+      }
+      addEventListener('pointermove', e => { if (e.timeStamp - last > 70) { last = e.timeStamp; add(e, 9); } });
+      addEventListener('pointerdown', e => add(e, 26));
+      function draw(ms) {
+        const t = ms / 1000, now = performance.now() / 1000, rows = 26;
+        ripples = ripples.filter(p => now - p.t < 2.5);
+        g.fillStyle = '#1c1714'; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < rows; i++) {
+          const k = i / (rows - 1), base = h * (.16 + .88 * k);
+          g.beginPath();
+          for (let x = 0; x <= w + 14; x += 14) {
+            let y = base + Math.sin(x * .011 + t * 1.1 + i * .7) * (4 + 10 * k)
+                         + Math.sin(x * .027 - t * .8 + i * 1.9) * (2 + 5 * k);
+            for (const p of ripples) {
+              const age = now - p.t, d = Math.hypot(x - p.x, (base - p.y) * 1.6), front = d - age * 190;
+              if (Math.abs(front) < 110)
+                y += Math.sin(front * .09) * p.amp * Math.exp(-age * 1.4 - Math.abs(front) / 55);
+            }
+            x ? g.lineTo(x, y) : g.moveTo(x, y);
+          }
+          g.strokeStyle = `rgba(240,150,105,${.12 + .4 * k})`; g.lineWidth = 1 + k; g.stroke();
+          g.lineTo(w + 14, h + 40); g.lineTo(0, h + 40); g.closePath();
+          g.fillStyle = `rgba(${40 + 45 * k | 0},${27 + 14 * k | 0},22,.55)`; g.fill();
+        }
+        if (!still) requestAnimationFrame(draw);
+      }
+      addEventListener('resize', size);
+      size();
+      if (!still) requestAnimationFrame(draw);
+      // Tell the owner if the song file is missing.
+      const song = document.getElementById('ambientAudio'), label = document.getElementById('musicLabel');
+      const missing = () => { if (song.error) label.textContent = 'Add music.mp3'; };
+      song.addEventListener('error', missing);
+      addEventListener('load', () => setTimeout(missing, 500));
     })();
   </script>
 </body>
